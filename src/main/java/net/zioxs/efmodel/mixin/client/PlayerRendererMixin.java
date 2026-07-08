@@ -19,10 +19,16 @@ public class PlayerRendererMixin {
     @Inject(method = "getTextureLocation(Lnet/minecraft/client/player/AbstractClientPlayer;)Lnet/minecraft/resources/ResourceLocation;",
             at = @At("HEAD"), cancellable = true)
     private void getTextureLocation(AbstractClientPlayer entity, CallbackInfoReturnable<ResourceLocation> cir) {
-        String modelId = ClientModelTracker.getModelFor(entity.getUUID());
-        ModelPreset preset = ModelRegistry.get(modelId);
-        if (preset != null && preset.hasTextureOverride()) {
-            cir.setReturnValue(preset.getTexture());
+        // Only override if the player is in Epic Fight battle mode
+        yesman.epicfight.world.capabilities.entitypatch.player.PlayerPatch<?> patch = 
+            yesman.epicfight.world.capabilities.EpicFightCapabilities.getEntityPatch(entity, yesman.epicfight.world.capabilities.entitypatch.player.PlayerPatch.class);
+            
+        if (patch != null && patch.isEpicFightMode()) {
+            String modelId = ClientModelTracker.getModelFor(entity.getUUID());
+            ModelPreset preset = ModelRegistry.get(modelId);
+            if (preset != null && preset.hasTextureOverride()) {
+                cir.setReturnValue(preset.getTexture());
+            }
         }
         // No override (PLAYER preset or null registry) → original runs, returning player's own skin
     }
