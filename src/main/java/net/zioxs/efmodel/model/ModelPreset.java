@@ -1,0 +1,134 @@
+package net.zioxs.efmodel.model;
+
+import net.minecraft.resources.ResourceLocation;
+import org.jetbrains.annotations.Nullable;
+import yesman.epicfight.api.asset.AssetAccessor;
+import yesman.epicfight.api.model.Armature;
+import yesman.epicfight.client.mesh.HumanoidMesh;
+
+import java.util.function.Supplier;
+
+/**
+ * Represents a selectable EpicFight player model preset.
+ *
+ * <p>Each component (armature, mesh, texture) is optional — a {@code null} supplier
+ * means "no override; use EpicFight's default player value for this component".
+ *
+ * <p>Use {@link Builder} for convenient fluent construction:
+ * <pre>{@code
+ * ModelPreset preset = new ModelPreset.Builder("skeleton", "Skeleton")
+ *     .armature(() -> Armatures.SKELETON)
+ *     .mesh(() -> Meshes.SKELETON)
+ *     .texture("minecraft:textures/entity/skeleton/skeleton.png")
+ *     .build();
+ * }</pre>
+ */
+public class ModelPreset {
+
+    private final String id;
+    private final String displayName;
+
+    /** Null → use EpicFight's default player armature */
+    @Nullable private final Supplier<AssetAccessor<? extends Armature>> armatureSupplier;
+    /** Null → use EpicFight's default player mesh */
+    @Nullable private final Supplier<AssetAccessor<HumanoidMesh>> meshSupplier;
+    /** Null → use the player's own skin texture */
+    @Nullable private final ResourceLocation texture;
+
+    public ModelPreset(String id, String displayName,
+                       @Nullable Supplier<AssetAccessor<? extends Armature>> armatureSupplier,
+                       @Nullable Supplier<AssetAccessor<HumanoidMesh>> meshSupplier,
+                       @Nullable ResourceLocation texture) {
+        this.id = id;
+        this.displayName = displayName;
+        this.armatureSupplier = armatureSupplier;
+        this.meshSupplier = meshSupplier;
+        this.texture = texture;
+    }
+
+    // ── Accessors ─────────────────────────────────────────────────────────────
+
+    public String getId()          { return id; }
+    public String getDisplayName() { return displayName; }
+
+    public boolean hasArmatureOverride() { return armatureSupplier != null; }
+    public boolean hasMeshOverride()     { return meshSupplier != null; }
+    public boolean hasTextureOverride()  { return texture != null; }
+
+    @Nullable public AssetAccessor<? extends Armature> getArmature() {
+        return armatureSupplier != null ? armatureSupplier.get() : null;
+    }
+
+    @Nullable public AssetAccessor<HumanoidMesh> getMesh() {
+        return meshSupplier != null ? meshSupplier.get() : null;
+    }
+
+    @Nullable public ResourceLocation getTexture() { return texture; }
+
+    // ── Builder ───────────────────────────────────────────────────────────────
+
+    /**
+     * Fluent builder for {@link ModelPreset}.
+     *
+     * <p>All component setters are optional. Omitting a setter leaves the
+     * corresponding component as {@code null} (no override).
+     */
+    public static final class Builder {
+
+        private final String id;
+        private final String displayName;
+
+        @Nullable private Supplier<AssetAccessor<? extends Armature>> armatureSupplier;
+        @Nullable private Supplier<AssetAccessor<HumanoidMesh>>       meshSupplier;
+        @Nullable private ResourceLocation                             texture;
+
+        /**
+         * @param id          unique identifier (lowercase, no spaces)
+         * @param displayName human-readable name shown in the Model Switcher UI
+         */
+        public Builder(String id, String displayName) {
+            this.id = id;
+            this.displayName = displayName;
+        }
+
+        /**
+         * Sets the EpicFight armature supplier.
+         * Use a lambda to avoid eager class-loading: {@code () -> Armatures.SKELETON}.
+         */
+        public Builder armature(Supplier<AssetAccessor<? extends Armature>> supplier) {
+            this.armatureSupplier = supplier;
+            return this;
+        }
+
+        /**
+         * Sets the EpicFight mesh supplier.
+         * Use a lambda to avoid eager class-loading: {@code () -> Meshes.SKELETON}.
+         */
+        public Builder mesh(Supplier<AssetAccessor<HumanoidMesh>> supplier) {
+            this.meshSupplier = supplier;
+            return this;
+        }
+
+        /**
+         * Sets the texture as a {@link ResourceLocation}.
+         */
+        public Builder texture(ResourceLocation location) {
+            this.texture = location;
+            return this;
+        }
+
+        /**
+         * Sets the texture from a resource location string, e.g.
+         * {@code "minecraft:textures/entity/skeleton/skeleton.png"}.
+         */
+        public Builder texture(String resourceLocation) {
+            this.texture = ResourceLocation.parse(resourceLocation);
+            return this;
+        }
+
+        /** Constructs the {@link ModelPreset}. */
+        public ModelPreset build() {
+            return new ModelPreset(id, displayName, armatureSupplier, meshSupplier, texture);
+        }
+    }
+}

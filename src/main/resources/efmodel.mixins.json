@@ -5,8 +5,11 @@
   "compatibilityLevel": "JAVA_8",
   "refmap": "efmodel.refmap.json",
   "mixins": [
+    "ArmaturesMixin",
+    "PPlayerRendererMixin"
   ],
   "client": [
+    "client.PlayerRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1
