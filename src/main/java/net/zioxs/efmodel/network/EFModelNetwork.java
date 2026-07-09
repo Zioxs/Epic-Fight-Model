@@ -11,7 +11,7 @@ import net.zioxs.efmodel.EFModel;
 public class EFModelNetwork {
     private static final String PROTOCOL_VERSION = "1";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
-            new ResourceLocation(EFModel.MODID, "main"),
+            ResourceLocation.fromNamespaceAndPath(EFModel.MODID, "main"),
             () -> PROTOCOL_VERSION,
             PROTOCOL_VERSION::equals,
             PROTOCOL_VERSION::equals

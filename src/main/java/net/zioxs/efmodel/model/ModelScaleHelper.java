@@ -5,9 +5,6 @@ import net.zioxs.efmodel.client.ClientModelTracker;
 import net.zioxs.efmodel.server.ServerModelData;
 
 public class ModelScaleHelper {
-
-    public static final ThreadLocal<Float> CURRENT_SCALE = ThreadLocal.withInitial(() -> 1.0f);
-
     /**
      * Gets the hitbox/eye-height scale for the given player based on their currently selected model.
      * Safely queries the client cache if on the client side, or the persistent data if on the server side.
