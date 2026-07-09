@@ -57,4 +57,8 @@ hs_err_pid*
 
 .vscode/
 .history/
-*.code-workspace
+*.code-workspace 
+# Added per user request
+run/
+.gradle/
+build/
