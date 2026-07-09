@@ -186,7 +186,7 @@ public class ModelPreset {
 
         /** Constructs the {@link ModelPreset}. */
         public ModelPreset build() {
-            return new ModelPreset(id, displayName, armatureSupplier, meshSupplier, texture);
+            return new ModelPreset(id, displayName, armatureSupplier, meshSupplier, texture, hitboxScale, modelScale, hideArmor, hideElytra);
         }
     }
 }

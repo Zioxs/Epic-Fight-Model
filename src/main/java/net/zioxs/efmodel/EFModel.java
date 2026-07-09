@@ -3,8 +3,7 @@ package net.zioxs.efmodel;
 import com.mojang.logging.LogUtils;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.DistExecutor;
+import net.minecraftforge.fml.ModLoader;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
@@ -32,21 +31,6 @@ public class EFModel {
 
         // Register lifecycle listeners
         modEventBus.addListener(this::onCommonSetup);
-
-        // Client-only: keybind + tick handler for opening the screen
-        DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> {
-            modEventBus.addListener(ClientEventHandler::onRegisterKeyMappings);
-
-            MinecraftForge.EVENT_BUS.addListener((TickEvent.ClientTickEvent event) -> {
-                if (event.phase != TickEvent.Phase.END) return;
-                Minecraft mc = Minecraft.getInstance();
-                if (mc.screen == null) {
-                    while (ClientEventHandler.MODEL_SWITCHER_KEY.consumeClick()) {
-                        mc.setScreen(new ModelSwitcherScreen());
-                    }
-                }
-            });
-        });
 
         LOGGER.info("[EFModel] Loaded. Active model: '{}'", EFModelConfig.getSelectedModelId());
     }
@@ -109,9 +93,9 @@ public class EFModel {
         
         // 1. Explicitly register built-ins first (no @SubscribeEvent magic needed)
         onRegisterBuiltinModels(registerEvent);
-        
+
         // 2. Post to the MOD bus so addon mods can register theirs
-        FMLJavaModLoadingContext.get().getModEventBus().post(registerEvent);
+        ModLoader.get().postEvent(registerEvent);
         
         LOGGER.info("[EFModel] Model registration complete. {} preset(s) available.",
                 ModelRegistry.getAll().size());
