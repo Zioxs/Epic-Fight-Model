@@ -2,13 +2,16 @@ package net.zioxs.efmodel.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.zioxs.efmodel.EFModel;
+import net.zioxs.efmodel.client.screen.ModelSwitcherScreen;
 import org.lwjgl.glfw.GLFW;
 
-/**
- * Defines the Model Switcher keybind (default: M).
- * Registration is performed by EFModel via the mod event bus.
- */
 public class ClientEventHandler {
 
     public static final KeyMapping MODEL_SWITCHER_KEY = new KeyMapping(
@@ -18,8 +21,25 @@ public class ClientEventHandler {
             "key.categories.efmodel"             // Category shown in Controls settings
     );
 
-    /** Called from EFModel on the mod event bus. */
-    public static void onRegisterKeyMappings(RegisterKeyMappingsEvent event) {
-        event.register(MODEL_SWITCHER_KEY);
+    @Mod.EventBusSubscriber(modid = EFModel.MODID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
+    public static class ModBusEvents {
+        @SubscribeEvent
+        public static void onRegisterKeyMappings(RegisterKeyMappingsEvent event) {
+            event.register(MODEL_SWITCHER_KEY);
+        }
+    }
+
+    @Mod.EventBusSubscriber(modid = EFModel.MODID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.FORGE)
+    public static class ForgeBusEvents {
+        @SubscribeEvent
+        public static void onClientTick(TickEvent.ClientTickEvent event) {
+            if (event.phase != TickEvent.Phase.END) return;
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.screen == null) {
+                while (MODEL_SWITCHER_KEY.consumeClick()) {
+                    mc.setScreen(new ModelSwitcherScreen());
+                }
+            }
+        }
     }
 }

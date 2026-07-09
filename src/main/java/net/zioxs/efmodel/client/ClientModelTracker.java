@@ -16,14 +16,33 @@ import java.util.concurrent.ConcurrentHashMap;
 public class ClientModelTracker {
 
     private static final Map<UUID, String> PLAYER_MODELS = new ConcurrentHashMap<>();
+    private static String previewModelId = null;
 
     /**
      * Gets the model ID for a specific player being rendered on this client.
+     * If this is the local player and a preview is active, returns the preview ID.
      */
     public static String getModelFor(UUID playerUuid) {
-        // For the local player, we can fall back to the config if not synced yet,
-        // but generally the server is the source of truth once connected.
+        if (previewModelId != null && Minecraft.getInstance().player != null 
+            && Minecraft.getInstance().player.getUUID().equals(playerUuid)) {
+            return previewModelId;
+        }
         return PLAYER_MODELS.getOrDefault(playerUuid, "player");
+    }
+
+    /** Sets the temporary preview model ID (e.g., when hovering in the UI). */
+    public static void setPreviewModel(String modelId) {
+        if (modelId == null ? previewModelId != null : !modelId.equals(previewModelId)) {
+            previewModelId = modelId;
+            if (Minecraft.getInstance().player != null) {
+                Minecraft.getInstance().player.refreshDimensions();
+            }
+        }
+    }
+
+    /** Clears the preview model ID. */
+    public static void clearPreviewModel() {
+        setPreviewModel(null);
     }
 
     /**
