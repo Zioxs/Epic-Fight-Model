@@ -29,6 +29,8 @@ public class C2SModelSelectPacket {
             if (player != null) {
                 // Update player's persistent data on the server
                 ServerModelData.setPlayerModel(player, this.modelId);
+                // Refresh server-side hitboxes to apply the new model's scale
+                player.refreshDimensions();
             }
         });
         context.setPacketHandled(true);

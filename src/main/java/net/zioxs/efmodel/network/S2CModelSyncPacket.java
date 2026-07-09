@@ -31,6 +31,15 @@ public class S2CModelSyncPacket {
         context.enqueueWork(() -> {
             // Handled on the client main thread
             ClientModelTracker.setPlayerModel(this.playerUuid, this.modelId);
+            
+            // Refresh client-side hitboxes/eye height
+            net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+            if (mc.level != null) {
+                net.minecraft.world.entity.player.Player player = mc.level.getPlayerByUUID(this.playerUuid);
+                if (player != null) {
+                    player.refreshDimensions();
+                }
+            }
         });
         context.setPacketHandled(true);
     }

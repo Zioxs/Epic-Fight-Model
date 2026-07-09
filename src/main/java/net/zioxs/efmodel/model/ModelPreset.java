@@ -35,15 +35,31 @@ public class ModelPreset {
     /** Null → use the player's own skin texture */
     @Nullable private final ResourceLocation texture;
 
+    /** Defaults to 1.0f if null */
+    @Nullable private final Float hitboxScale;
+    /** Defaults to 1.0f if null */
+    @Nullable private final Float modelScale;
+
+    private final boolean hideArmor;
+    private final boolean hideElytra;
+
     public ModelPreset(String id, String displayName,
                        @Nullable Supplier<AssetAccessor<? extends Armature>> armatureSupplier,
                        @Nullable Supplier<AssetAccessor<HumanoidMesh>> meshSupplier,
-                       @Nullable ResourceLocation texture) {
+                       @Nullable ResourceLocation texture,
+                       @Nullable Float hitboxScale,
+                       @Nullable Float modelScale,
+                       boolean hideArmor,
+                       boolean hideElytra) {
         this.id = id;
         this.displayName = displayName;
         this.armatureSupplier = armatureSupplier;
         this.meshSupplier = meshSupplier;
         this.texture = texture;
+        this.hitboxScale = hitboxScale;
+        this.modelScale = modelScale;
+        this.hideArmor = hideArmor;
+        this.hideElytra = hideElytra;
     }
 
     // ── Accessors ─────────────────────────────────────────────────────────────
@@ -64,6 +80,11 @@ public class ModelPreset {
     }
 
     @Nullable public ResourceLocation getTexture() { return texture; }
+    
+    public float getHitboxScale() { return hitboxScale != null ? hitboxScale : 1.0f; }
+    public float getModelScale()  { return modelScale != null ? modelScale : 1.0f; }
+    public boolean shouldHideArmor() { return hideArmor; }
+    public boolean shouldHideElytra() { return hideElytra; }
 
     // ── Builder ───────────────────────────────────────────────────────────────
 
@@ -81,6 +102,10 @@ public class ModelPreset {
         @Nullable private Supplier<AssetAccessor<? extends Armature>> armatureSupplier;
         @Nullable private Supplier<AssetAccessor<HumanoidMesh>>       meshSupplier;
         @Nullable private ResourceLocation                             texture;
+        @Nullable private Float                                        hitboxScale;
+        @Nullable private Float                                        modelScale;
+        private boolean                                                hideArmor;
+        private boolean                                                hideElytra;
 
         /**
          * @param id          unique identifier (lowercase, no spaces)
@@ -123,6 +148,39 @@ public class ModelPreset {
          */
         public Builder texture(String resourceLocation) {
             this.texture = ResourceLocation.parse(resourceLocation);
+            return this;
+        }
+        
+        /**
+         * Sets both hitbox and model scale at once.
+         */
+        public Builder scale(float scale) {
+            this.hitboxScale = scale;
+            this.modelScale = scale;
+            return this;
+        }
+
+        /** Sets the physical hitbox scale. */
+        public Builder hitboxScale(float scale) {
+            this.hitboxScale = scale;
+            return this;
+        }
+
+        /** Sets the visual rendering scale. */
+        public Builder modelScale(float scale) {
+            this.modelScale = scale;
+            return this;
+        }
+
+        /** Disables rendering of armor (both Vanilla and Epic Fight). */
+        public Builder hideArmor(boolean hide) {
+            this.hideArmor = hide;
+            return this;
+        }
+
+        /** Disables rendering of elytra (Vanilla). */
+        public Builder hideElytra(boolean hide) {
+            this.hideElytra = hide;
             return this;
         }
 

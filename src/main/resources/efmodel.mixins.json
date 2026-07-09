@@ -5,11 +5,17 @@
   "compatibilityLevel": "JAVA_8",
   "refmap": "efmodel.refmap.json",
   "mixins": [
+    "AnimationMixin",
     "ArmaturesMixin",
+    "PlayerDimensionsMixin",
     "PPlayerRendererMixin"
   ],
   "client": [
-    "client.PlayerRendererMixin"
+    "client.PlayerRendererMixin",
+    "client.VanillaLayerMixin",
+    "client.PatchedLivingEntityRendererMixin",
+    "client.EntityRenderDispatcherMixin",
+    "client.EntityRendererAccessor"
   ],
   "injectors": {
     "defaultRequire": 1
