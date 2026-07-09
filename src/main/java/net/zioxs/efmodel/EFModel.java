@@ -1,11 +1,7 @@
 package net.zioxs.efmodel;
 
 import com.mojang.logging.LogUtils;
-import net.minecraft.client.Minecraft;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.DistExecutor;
@@ -13,9 +9,9 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.zioxs.efmodel.api.RegisterEFModelsEvent;
-import net.zioxs.efmodel.client.ClientEventHandler;
-import net.zioxs.efmodel.client.screen.ModelSwitcherScreen;
 import net.zioxs.efmodel.config.EFModelConfig;
+import net.zioxs.efmodel.epicfight.gameasset.EFModelArmatures;
+import net.zioxs.efmodel.epicfight.gameasset.EFModelMeshes;
 import net.zioxs.efmodel.model.ModelPreset;
 import net.zioxs.efmodel.model.ModelRegistry;
 import org.slf4j.Logger;
@@ -61,7 +57,7 @@ public class EFModel {
      */
     private static void onRegisterBuiltinModels(RegisterEFModelsEvent event) {
         // PLAYER — no overrides; uses EpicFight's default humanoid rig + player's own skin
-        event.register(new ModelPreset("player", "Player (Default)", null, null, null));
+        event.register(new ModelPreset("player", "Player (Default)", null, null, null, null, null, false, false));
 
         // SKELETON
         event.register(event.newPreset("skeleton", "Skeleton")
@@ -70,19 +66,30 @@ public class EFModel {
                 .texture("minecraft:textures/entity/skeleton/skeleton.png")
                 .build());
 
-        // WITHER SKELETON — same rig as skeleton, different texture
+        // WITHER SKELETON — same rig as skeleton, different texture, but taller
         event.register(event.newPreset("wither_skeleton", "Wither Skeleton")
                 .armature(() -> Armatures.SKELETON)
                 .mesh(() -> Meshes.SKELETON)
                 .texture("minecraft:textures/entity/skeleton/wither_skeleton.png")
+                .scale(1.25f)
                 .build());
 
-        // ZOMBIE — BIPED armature/mesh.
-        // NOTE: If this causes a compile error, check the field names in your EpicFight version.
-        event.register(event.newPreset("zombie", "Zombie")
-                .armature(() -> Armatures.BIPED)
-                .mesh(() -> Meshes.BIPED)
-                .texture("minecraft:textures/entity/zombie/zombie.png")
+        event.register(event.newPreset("rosaria", "Rosaria")
+                .armature(() -> EFModelArmatures.ROSARIA)
+                .mesh(() -> EFModelMeshes.ROSARIA)
+                .texture(ResourceLocation.fromNamespaceAndPath(EFModel.MODID, "textures/efmodel/rosaria.png"))
+                .modelScale(0.75F)
+                .hideElytra(true)
+                .hideArmor(true)
+                .build());
+
+        event.register(event.newPreset("anon_chihaya", "Anon Chihaya")
+                .armature(() -> EFModelArmatures.ANON_CHIHAYA)
+                .mesh(() -> EFModelMeshes.ANON_CHIHAYA)
+                .texture(ResourceLocation.fromNamespaceAndPath(EFModel.MODID, "textures/efmodel/anon_chihaya.png"))
+                .scale(0.25F)
+                .hideElytra(true)
+                .hideArmor(true)
                 .build());
 
         LOGGER.info("[EFModel] Registered {} built-in preset(s).", ModelRegistry.getAll().size());
