@@ -6,6 +6,7 @@ import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.zioxs.efmodel.EFModel;
+import net.zioxs.efmodel.model.ArmatureRuntimeUpdater;
 import net.zioxs.efmodel.network.EFModelNetwork;
 import net.zioxs.efmodel.network.S2CModelSyncPacket;
 
@@ -20,6 +21,9 @@ public class ServerEventHandler {
         if (event.getEntity() instanceof ServerPlayer player) {
             String modelId = ServerModelData.getPlayerModel(player);
             EFModelNetwork.sendToPlayer(new S2CModelSyncPacket(player.getUUID(), modelId), player);
+            
+            // Apply custom armature to the server's Epic Fight patch for accurate hitboxes
+            ArmatureRuntimeUpdater.applyArmatureForModel(player, modelId);
         }
     }
 
@@ -47,6 +51,9 @@ public class ServerEventHandler {
             
             String modelId = ServerModelData.getPlayerModel(original);
             clone.getPersistentData().putString("EFModel_SelectedID", modelId);
+            
+            // Apply custom armature to the new clone's server patch
+            net.zioxs.efmodel.model.ArmatureRuntimeUpdater.applyArmatureForModel(clone, modelId);
             
             // Note: StartTracking handles syncing to others, but we need to sync to the clone itself
             if (clone instanceof ServerPlayer serverClone) {

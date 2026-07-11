@@ -1,6 +1,7 @@
 package net.zioxs.efmodel.mixin;
 
 import net.minecraft.client.player.AbstractClientPlayer;
+import net.zioxs.efmodel.client.ClientModelTracker;
 import net.zioxs.efmodel.config.EFModelConfig;
 import net.zioxs.efmodel.model.ModelPreset;
 import net.zioxs.efmodel.model.ModelRegistry;
@@ -34,7 +35,7 @@ public class PPlayerRendererMixin {
             at = @At("HEAD"), remap = false, cancellable = true)
     private void meshProvider(AbstractClientPlayerPatch<AbstractClientPlayer> entitypatch,
                               CallbackInfoReturnable<AssetAccessor<HumanoidMesh>> cir) {
-        String modelId = net.zioxs.efmodel.client.ClientModelTracker.getModelFor(entitypatch.getOriginal().getUUID());
+        String modelId = ClientModelTracker.getModelFor(entitypatch.getOriginal().getUUID());
         ModelPreset preset = ModelRegistry.get(modelId);
         if (preset != null && preset.hasMeshOverride()) {
             cir.setReturnValue(preset.getMesh());
@@ -50,7 +51,7 @@ public class PPlayerRendererMixin {
               at = @At(value = "INVOKE", target = "Lyesman/epicfight/api/client/model/SkinnedMesh$SkinnedMeshPart;setHidden(Z)V"),
               remap = false)
     private void prepareModel(SkinnedMesh.SkinnedMeshPart instance, boolean hidden, HumanoidMesh mesh, AbstractClientPlayer player, AbstractClientPlayerPatch<?> playerpatch, net.minecraft.client.renderer.entity.player.PlayerRenderer renderer) {
-        String modelId = net.zioxs.efmodel.client.ClientModelTracker.getModelFor(player.getUUID());
+        String modelId = ClientModelTracker.getModelFor(player.getUUID());
         ModelPreset preset = ModelRegistry.get(modelId);
         if (preset == null || !preset.hasMeshOverride()) {
             // PLAYER preset (or empty registry): respect original hide flags

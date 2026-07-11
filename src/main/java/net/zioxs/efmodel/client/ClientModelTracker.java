@@ -27,6 +27,12 @@ public class ClientModelTracker {
             && Minecraft.getInstance().player.getUUID().equals(playerUuid)) {
             return previewModelId;
         }
+        
+        // If it's the self player (even a fake ReplayMod player with our UUID), fallback to local config if missing
+        if (playerUuid.equals(Minecraft.getInstance().getUser().getProfileId())) {
+            return PLAYER_MODELS.getOrDefault(playerUuid, EFModelConfig.getSelectedModelId());
+        }
+        
         return PLAYER_MODELS.getOrDefault(playerUuid, "player");
     }
 

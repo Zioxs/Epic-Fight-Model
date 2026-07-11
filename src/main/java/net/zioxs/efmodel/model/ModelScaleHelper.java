@@ -3,6 +3,8 @@ package net.zioxs.efmodel.model;
 import net.minecraft.world.entity.player.Player;
 import net.zioxs.efmodel.client.ClientModelTracker;
 import net.zioxs.efmodel.server.ServerModelData;
+import yesman.epicfight.world.capabilities.EpicFightCapabilities;
+import yesman.epicfight.world.capabilities.entitypatch.player.PlayerPatch;
 
 public class ModelScaleHelper {
     /**
@@ -11,10 +13,10 @@ public class ModelScaleHelper {
      */
     private static ModelPreset getPreset(Player player) {
         // Only apply custom scale and hidden wearables in Combat Mode
-        yesman.epicfight.world.capabilities.entitypatch.player.PlayerPatch<?> playerPatch = 
-            yesman.epicfight.world.capabilities.EpicFightCapabilities.getEntityPatch(player, yesman.epicfight.world.capabilities.entitypatch.player.PlayerPatch.class);
+        PlayerPatch<?> playerPatch =
+            EpicFightCapabilities.getEntityPatch(player, PlayerPatch.class);
             
-        if (playerPatch == null || !playerPatch.isEpicFightMode()) {
+        if (playerPatch == null) {// || !playerPatch.isEpicFightMode()) {
             return null;
         }
 

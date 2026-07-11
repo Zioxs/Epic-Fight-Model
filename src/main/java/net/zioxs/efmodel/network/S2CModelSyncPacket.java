@@ -3,6 +3,7 @@ package net.zioxs.efmodel.network;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraftforge.network.NetworkEvent;
 import net.zioxs.efmodel.client.ClientModelTracker;
+import net.zioxs.efmodel.model.ArmatureRuntimeUpdater;
 
 import java.util.UUID;
 import java.util.function.Supplier;
@@ -38,6 +39,9 @@ public class S2CModelSyncPacket {
                 net.minecraft.world.entity.player.Player player = mc.level.getPlayerByUUID(this.playerUuid);
                 if (player != null) {
                     player.refreshDimensions();
+                    
+                    // Update client-side armature for other players visually
+                    ArmatureRuntimeUpdater.applyArmatureForModel(player, this.modelId);
                 }
             }
         });

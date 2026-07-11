@@ -144,6 +144,7 @@ repositories {
 dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
     implementation fg.deobf("curse.maven:epic-fight-mod-405076:8049910")
+    compileOnly fg.deobf("curse.maven:reforgedplay-mod-1018692:5637596")
 
     annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
 

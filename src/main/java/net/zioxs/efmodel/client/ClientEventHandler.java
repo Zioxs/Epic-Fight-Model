@@ -10,6 +10,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.zioxs.efmodel.EFModel;
 import net.zioxs.efmodel.client.screen.ModelSwitcherScreen;
+import net.zioxs.efmodel.model.ArmatureRuntimeUpdater;
 import org.lwjgl.glfw.GLFW;
 
 public class ClientEventHandler {
@@ -39,6 +40,15 @@ public class ClientEventHandler {
                 while (MODEL_SWITCHER_KEY.consumeClick()) {
                     mc.setScreen(new ModelSwitcherScreen());
                 }
+            }
+        }
+        
+        @SubscribeEvent
+        public static void onEntityJoinLevel(net.minecraftforge.event.entity.EntityJoinLevelEvent event) {
+            if (event.getLevel().isClientSide && event.getEntity() instanceof net.minecraft.world.entity.player.Player player) {
+                // Ensure the armature is instantly applied to the player (fixes ReplayMod fake players)
+                String modelId = ClientModelTracker.getModelFor(player.getUUID());
+                ArmatureRuntimeUpdater.applyArmatureForModel(player, modelId);
             }
         }
     }

@@ -85,7 +85,7 @@ public class ModelSwitcherScreen extends Screen {
     public void removed() {
         super.removed();
         ClientModelTracker.clearPreviewModel();
-        ArmatureRuntimeUpdater.applyArmatureForModel(this.selectedId);
+        ArmatureRuntimeUpdater.applyArmatureForModel(minecraft.player, this.selectedId);
     }
 
     // ── Rendering ─────────────────────────────────────────────────────────────
@@ -197,7 +197,9 @@ public class ModelSwitcherScreen extends Screen {
         if (!targetId.equals(lastPreviewId)) {
             lastPreviewId = targetId;
             ClientModelTracker.setPreviewModel(targetId);
-            ArmatureRuntimeUpdater.applyArmatureForModel(targetId);
+            if (this.minecraft != null && this.minecraft.player != null) {
+                ArmatureRuntimeUpdater.applyArmatureForModel(this.minecraft.player, targetId);
+            }
         }
     }
     
@@ -258,7 +260,7 @@ public class ModelSwitcherScreen extends Screen {
         this.selectedId = id;
         EFModelConfig.setSelectedModelId(id);
         EFModelConfig.save();
-        ArmatureRuntimeUpdater.updateForCurrentConfig();
+        net.zioxs.efmodel.client.ClientArmatureUpdater.updateForCurrentConfig();
         
         // Notify server so other players see the change
         if (this.minecraft != null && this.minecraft.player != null) {

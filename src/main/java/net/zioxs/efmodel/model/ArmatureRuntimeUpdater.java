@@ -1,9 +1,13 @@
 package net.zioxs.efmodel.model;
 
 import net.minecraft.world.entity.EntityType;
-import net.zioxs.efmodel.config.EFModelConfig;
+import net.minecraft.world.entity.player.Player;
+import yesman.epicfight.api.animation.Animator;
 import yesman.epicfight.api.asset.AssetAccessor;
 import yesman.epicfight.api.model.Armature;
+import yesman.epicfight.main.EpicFightSharedConstants;
+import yesman.epicfight.world.capabilities.EpicFightCapabilities;
+import yesman.epicfight.world.capabilities.entitypatch.player.PlayerPatch;
 
 import java.util.Map;
 
@@ -25,56 +29,32 @@ public class ArmatureRuntimeUpdater {
         armatureMap = map;
         defaultPlayerArmature = originalPlayerArmature;
     }
-
-    /**
-     * Re-applies the currently selected model's armature to the map.
-     * Called whenever the user picks a new model in the UI.
-     * Note: Existing entity patches cache the armature; the new armature takes full effect
-     * for the player on next world load, but the mesh/texture change is immediate.
-     */
-    public static void updateForCurrentConfig() {
-        if (armatureMap == null) return;
-
-        ModelPreset preset = ModelRegistry.get(EFModelConfig.getSelectedModelId());
-        AssetAccessor<? extends Armature> newArmatureAcc = null;
-        
-        if (preset.hasArmatureOverride()) {
-            newArmatureAcc = preset.getArmature();
-            armatureMap.put(EntityType.PLAYER, newArmatureAcc);
-        } else {
-            // Restore original player armature (for PLAYER preset)
-            if (defaultPlayerArmature != null) {
-                newArmatureAcc = defaultPlayerArmature;
-                armatureMap.put(EntityType.PLAYER, defaultPlayerArmature);
-            }
-        }
-        
-        // Force the local player's patch to update its armature immediately
-        if (newArmatureAcc != null) {
-            forceUpdatePlayerArmature(newArmatureAcc.get());
-        }
-    }
     
+    public static Map<EntityType<?>, AssetAccessor<? extends Armature>> getArmatureMap() {
+        return armatureMap;
+    }
+
+
+    public static AssetAccessor<? extends Armature> getDefaultPlayerArmature() {
+        return defaultPlayerArmature;
+    }
+
     /**
-     * Applies the armature for a specific model ID to the local player instantly using reflection.
-     * Useful for UI previews where we don't want to permanently change the global mapping.
+     * Applies the armature for a specific model ID to the given player instantly using reflection.
+     * This works safely on BOTH Client and Dedicated Server because it uses the passed Player instance.
      */
-    public static void applyArmatureForModel(String modelId) {
+    public static void applyArmatureForModel(Player player, String modelId) {
         ModelPreset preset = ModelRegistry.get(modelId);
         if (preset != null && preset.hasArmatureOverride()) {
-            forceUpdatePlayerArmature(preset.getArmature().get());
+            forceUpdatePlayerArmature(player, preset.getArmature().get());
         } else if (defaultPlayerArmature != null) {
-            forceUpdatePlayerArmature(defaultPlayerArmature.get());
+            forceUpdatePlayerArmature(player, defaultPlayerArmature.get());
         }
     }
     
-    public static void forceUpdatePlayerArmature(Armature newArmature) {
+    public static void forceUpdatePlayerArmature(Player player, Armature newArmature) {
         try {
-            net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
-            if (mc.player == null) return;
-            
-            yesman.epicfight.world.capabilities.entitypatch.player.PlayerPatch<?> patch =
-                yesman.epicfight.world.capabilities.EpicFightCapabilities.getEntityPatch(mc.player, yesman.epicfight.world.capabilities.entitypatch.player.PlayerPatch.class);
+            PlayerPatch<?> patch = EpicFightCapabilities.getEntityPatch(player, PlayerPatch.class);
                 
             if (patch == null) return;
             
@@ -82,7 +62,7 @@ public class ArmatureRuntimeUpdater {
             Class<?> clazz = patch.getClass();
             while (clazz != null) {
                 for (java.lang.reflect.Field f : clazz.getDeclaredFields()) {
-                    if (yesman.epicfight.api.model.Armature.class.isAssignableFrom(f.getType())) {
+                    if (Armature.class.isAssignableFrom(f.getType())) {
                         f.setAccessible(true);
                         f.set(patch, newArmature);
                     }
@@ -91,13 +71,13 @@ public class ArmatureRuntimeUpdater {
             }
             
             // 2. Create a new Animator using Epic Fight's native factory
-            yesman.epicfight.api.animation.Animator newAnimator = yesman.epicfight.main.EpicFightSharedConstants.getAnimator(patch);
+            Animator newAnimator = EpicFightSharedConstants.getAnimator(patch);
             
             // 3. Replace Animator field in LivingEntityPatch
             clazz = patch.getClass();
             while (clazz != null) {
                 for (java.lang.reflect.Field f : clazz.getDeclaredFields()) {
-                    if (yesman.epicfight.api.animation.Animator.class.isAssignableFrom(f.getType())) {
+                    if (Animator.class.isAssignableFrom(f.getType())) {
                         f.setAccessible(true);
                         f.set(patch, newAnimator);
                     }
@@ -110,7 +90,7 @@ public class ArmatureRuntimeUpdater {
             boolean invoked = false;
             while (clazz != null && !invoked) {
                 for (java.lang.reflect.Method m : clazz.getDeclaredMethods()) {
-                    if (m.getParameterCount() == 1 && yesman.epicfight.api.animation.Animator.class.isAssignableFrom(m.getParameterTypes()[0])) {
+                    if (m.getParameterCount() == 1 && Animator.class.isAssignableFrom(m.getParameterTypes()[0])) {
                         m.setAccessible(true);
                         m.invoke(patch, newAnimator);
                         invoked = true;

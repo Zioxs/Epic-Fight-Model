@@ -31,6 +31,9 @@ public class C2SModelSelectPacket {
                 ServerModelData.setPlayerModel(player, this.modelId);
                 // Refresh server-side hitboxes to apply the new model's scale
                 player.refreshDimensions();
+                
+                // Update server-side armature for hitboxes and traces
+                net.zioxs.efmodel.model.ArmatureRuntimeUpdater.applyArmatureForModel(player, this.modelId);
             }
         });
         context.setPacketHandled(true);

@@ -8,13 +8,14 @@
     "AnimationMixin",
     "ArmaturesMixin",
     "PlayerDimensionsMixin",
+    "PlayerPatchMixin",
     "PPlayerRendererMixin"
   ],
   "client": [
-    "client.PlayerRendererMixin",
-    "client.PatchedLivingEntityRendererMixin",
     "client.EntityRenderDispatcherMixin",
-    "client.EntityRendererAccessor"
+    "client.EntityRendererAccessor",
+    "client.PatchedLivingEntityRendererMixin",
+    "client.PlayerRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1

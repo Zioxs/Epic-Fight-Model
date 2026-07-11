@@ -7,6 +7,7 @@ import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 import net.zioxs.efmodel.EFModel;
+import net.zioxs.efmodel.compat.ReplayFightCompat;
 
 public class EFModelNetwork {
     private static final String PROTOCOL_VERSION = "1";
@@ -44,6 +45,7 @@ public class EFModelNetwork {
      * Sends a packet to all clients tracking a specific player, AND the player themselves.
      */
     public static void sendToTrackingAndSelf(Object packet, ServerPlayer player) {
+        ReplayFightCompat.savePacketToReplay(packet);
         CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> player), packet);
     }
 
@@ -51,6 +53,7 @@ public class EFModelNetwork {
      * Sends a packet to a specific player.
      */
     public static void sendToPlayer(Object packet, ServerPlayer player) {
+        ReplayFightCompat.savePacketToReplay(packet);
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), packet);
     }
 }

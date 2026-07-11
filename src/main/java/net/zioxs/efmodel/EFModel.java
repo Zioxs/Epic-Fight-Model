@@ -71,7 +71,7 @@ public class EFModel {
                 .armature(() -> EFModelArmatures.ANON_CHIHAYA)
                 .mesh(() -> EFModelMeshes.ANON_CHIHAYA)
                 .texture(ResourceLocation.fromNamespaceAndPath(EFModel.MODID, "textures/efmodel/anon_chihaya.png"))
-                .scale(0.25F)
+                .modelScale(0.8F)
                 .hideElytra(true)
                 .hideArmor(true)
                 .build());
