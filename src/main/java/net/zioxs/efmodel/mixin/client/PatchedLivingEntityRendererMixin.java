@@ -11,6 +11,10 @@ import net.zioxs.efmodel.model.ModelScaleHelper;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import yesman.epicfight.api.asset.AssetAccessor;
+import yesman.epicfight.api.client.model.Mesh;
 import yesman.epicfight.api.utils.math.OpenMatrix4f;
 import yesman.epicfight.client.renderer.patched.entity.PatchedLivingEntityRenderer;
 import yesman.epicfight.client.renderer.patched.layer.PatchedLayer;
@@ -25,15 +29,14 @@ public class PatchedLivingEntityRendererMixin {
     private void efmodel$conditionallyRenderPatchedLayer(PatchedLayer instance, LivingEntity entity, LivingEntityPatch patch, RenderLayer layer, PoseStack poseStack, MultiBufferSource buffer, int packedLight, OpenMatrix4f[] poses, float bob, float f2, float f7, float partialTicks) {
         if (entity instanceof Player player) {
             if (layer instanceof HumanoidArmorLayer && ModelScaleHelper.shouldHideArmor(player)) {
-                return; // Cancel render
+                return;
             }
             if (layer instanceof ElytraLayer && ModelScaleHelper.shouldHideElytra(player)) {
-                return; // Cancel render
+                return;
             }
         }
         
         // Otherwise, render normally
         instance.renderLayer(entity, patch, layer, poseStack, buffer, packedLight, poses, bob, f2, f7, partialTicks);
     }
-
 }

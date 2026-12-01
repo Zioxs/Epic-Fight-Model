@@ -1,6 +1,8 @@
 package net.zioxs.efmodel.network;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.network.NetworkEvent;
 import net.zioxs.efmodel.client.ClientModelTracker;
 import net.zioxs.efmodel.model.ArmatureRuntimeUpdater;
@@ -34,9 +36,9 @@ public class S2CModelSyncPacket {
             ClientModelTracker.setPlayerModel(this.playerUuid, this.modelId);
             
             // Refresh client-side hitboxes/eye height
-            net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+            Minecraft mc = net.minecraft.client.Minecraft.getInstance();
             if (mc.level != null) {
-                net.minecraft.world.entity.player.Player player = mc.level.getPlayerByUUID(this.playerUuid);
+                Player player = mc.level.getPlayerByUUID(this.playerUuid);
                 if (player != null) {
                     player.refreshDimensions();
                     

@@ -10,14 +10,12 @@ import yesman.epicfight.api.animation.Joint;
 import yesman.epicfight.api.animation.JointTransform;
 import yesman.epicfight.api.animation.Pose;
 import yesman.epicfight.api.animation.types.DynamicAnimation;
+import yesman.epicfight.api.animation.types.StaticAnimation;
 import yesman.epicfight.api.utils.math.Vec3f;
 import yesman.epicfight.world.capabilities.entitypatch.LivingEntityPatch;
 
-@Mixin(targets = {
-    "yesman.epicfight.api.animation.types.StaticAnimation"
-})
+@Mixin(StaticAnimation.class)
 public class AnimationMixin {
-    // Scales the Root Pose used for Root-Joint Server Hitboxes (like Dash attacks)
     @Inject(method = "modifyPose", at = @At("RETURN"), remap = false)
     private void efmodel$scaleColliderModifiedPose(DynamicAnimation animation, Pose pose, LivingEntityPatch<?> entitypatch, float time, float partialTicks, CallbackInfo ci) {
         if (entitypatch.getOriginal() instanceof Player player) {
