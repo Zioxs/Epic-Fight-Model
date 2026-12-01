@@ -1,5 +1,6 @@
 package net.zioxs.efmodel.client;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.EntityType;
 import net.zioxs.efmodel.config.EFModelConfig;
 import net.zioxs.efmodel.model.ArmatureRuntimeUpdater;
@@ -36,8 +37,8 @@ public class ClientArmatureUpdater {
         }
         
         // Force the local player's patch to update its armature immediately
-        if (newArmatureAcc != null && net.minecraft.client.Minecraft.getInstance().player != null) {
-            ArmatureRuntimeUpdater.forceUpdatePlayerArmature(net.minecraft.client.Minecraft.getInstance().player, newArmatureAcc.get());
+        if (newArmatureAcc != null && Minecraft.getInstance().player != null) {
+            ArmatureRuntimeUpdater.forceUpdatePlayerArmature(Minecraft.getInstance().player, newArmatureAcc.get());
         }
     }
 

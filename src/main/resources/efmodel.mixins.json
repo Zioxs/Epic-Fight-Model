@@ -7,13 +7,16 @@
   "mixins": [
     "AnimationMixin",
     "ArmaturesMixin",
+    "LivingEntityPatchAccessor",
+    "LivingEntityPatchInvoker",
     "PlayerDimensionsMixin",
-    "PlayerPatchMixin",
     "PPlayerRendererMixin"
   ],
   "client": [
     "client.EntityRenderDispatcherMixin",
     "client.EntityRendererAccessor",
+    "client.LivingEntityRendererMixin",
+    "client.PatchedEntityRendererMixin",
     "client.PatchedLivingEntityRendererMixin",
     "client.PlayerRendererMixin"
   ],

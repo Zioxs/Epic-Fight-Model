@@ -2,11 +2,17 @@ package net.zioxs.efmodel.model;
 
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
+import yesman.epicfight.api.animation.AnimationManager;
 import yesman.epicfight.api.asset.AssetAccessor;
 import yesman.epicfight.api.model.Armature;
 import yesman.epicfight.client.mesh.HumanoidMesh;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.function.Supplier;
+
+import yesman.epicfight.api.animation.LivingMotion;
+import yesman.epicfight.api.animation.types.StaticAnimation;
 
 /**
  * Represents a selectable EpicFight player model preset.
@@ -42,6 +48,7 @@ public class ModelPreset {
 
     private final boolean hideArmor;
     private final boolean hideElytra;
+    private final Map<LivingMotion, AnimationManager.AnimationAccessor<? extends StaticAnimation>> livingMotions;
 
     public ModelPreset(String id, String displayName,
                        @Nullable Supplier<AssetAccessor<? extends Armature>> armatureSupplier,
@@ -50,7 +57,8 @@ public class ModelPreset {
                        @Nullable Float hitboxScale,
                        @Nullable Float modelScale,
                        boolean hideArmor,
-                       boolean hideElytra) {
+                       boolean hideElytra,
+                       Map<LivingMotion, AnimationManager.AnimationAccessor<? extends StaticAnimation>> livingMotions) {
         this.id = id;
         this.displayName = displayName;
         this.armatureSupplier = armatureSupplier;
@@ -60,6 +68,7 @@ public class ModelPreset {
         this.modelScale = modelScale;
         this.hideArmor = hideArmor;
         this.hideElytra = hideElytra;
+        this.livingMotions = livingMotions;
     }
 
     // ── Accessors ─────────────────────────────────────────────────────────────
@@ -86,6 +95,12 @@ public class ModelPreset {
     public boolean shouldHideArmor() { return hideArmor; }
     public boolean shouldHideElytra() { return hideElytra; }
 
+    public boolean hasLivingMotions() { return !livingMotions.isEmpty(); }
+
+    @Nullable public AnimationManager.AnimationAccessor<? extends StaticAnimation> getLivingMotionOverride(LivingMotion motion) {
+        return livingMotions.get(motion);
+    }
+
     // ── Builder ───────────────────────────────────────────────────────────────
 
     /**
@@ -106,6 +121,7 @@ public class ModelPreset {
         @Nullable private Float                                        modelScale;
         private boolean                                                hideArmor;
         private boolean                                                hideElytra;
+        private final Map<LivingMotion, AnimationManager.AnimationAccessor<? extends StaticAnimation>>               livingMotions = new HashMap<>();
 
         /**
          * @param id          unique identifier (lowercase, no spaces)
@@ -184,9 +200,15 @@ public class ModelPreset {
             return this;
         }
 
+        /** Adds a custom LivingMotion animation to this preset. */
+        public Builder addLivingMotion(LivingMotion motion, AnimationManager.AnimationAccessor<? extends StaticAnimation> animation) {
+            this.livingMotions.put(motion, animation);
+            return this;
+        }
+
         /** Constructs the {@link ModelPreset}. */
         public ModelPreset build() {
-            return new ModelPreset(id, displayName, armatureSupplier, meshSupplier, texture, hitboxScale, modelScale, hideArmor, hideElytra);
+            return new ModelPreset(id, displayName, armatureSupplier, meshSupplier, texture, hitboxScale, modelScale, hideArmor, hideElytra, livingMotions);
         }
     }
 }

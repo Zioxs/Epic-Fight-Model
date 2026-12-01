@@ -14,7 +14,9 @@ import net.zioxs.efmodel.epicfight.gameasset.EFModelMeshes;
 import net.zioxs.efmodel.model.ModelPreset;
 import net.zioxs.efmodel.model.ModelRegistry;
 import org.slf4j.Logger;
+import yesman.epicfight.api.animation.LivingMotions;
 import yesman.epicfight.api.client.model.Meshes;
+import yesman.epicfight.gameasset.Animations;
 import yesman.epicfight.gameasset.Armatures;
 
 @Mod(EFModel.MODID)
@@ -41,7 +43,7 @@ public class EFModel {
      */
     private static void onRegisterBuiltinModels(RegisterEFModelsEvent event) {
         // PLAYER — no overrides; uses EpicFight's default humanoid rig + player's own skin
-        event.register(new ModelPreset("player", "Player (Default)", null, null, null, null, null, false, false));
+        event.register(new ModelPreset("player", "Player (Default)", null, null, null, null, null, false, false, null));
 
         // SKELETON
         event.register(event.newPreset("skeleton", "Skeleton")
@@ -56,6 +58,8 @@ public class EFModel {
                 .mesh(() -> Meshes.SKELETON)
                 .texture("minecraft:textures/entity/skeleton/wither_skeleton.png")
                 .scale(1.25f)
+                .addLivingMotion(LivingMotions.WALK, Animations.WITHER_SKELETON_WALK)
+                .addLivingMotion(LivingMotions.RUN, Animations.WITHER_SKELETON_CHASE)
                 .build());
 
         event.register(event.newPreset("rosaria", "Rosaria")
@@ -72,6 +76,15 @@ public class EFModel {
                 .mesh(() -> EFModelMeshes.ANON_CHIHAYA)
                 .texture(ResourceLocation.fromNamespaceAndPath(EFModel.MODID, "textures/efmodel/anon_chihaya.png"))
                 .modelScale(0.8F)
+                .hideElytra(true)
+                .hideArmor(true)
+                .build());
+
+        event.register(event.newPreset("girl", "Girl")
+                .armature(() -> EFModelArmatures.GIRL)
+                .mesh(() -> EFModelMeshes.GIRL)
+                .texture(ResourceLocation.fromNamespaceAndPath(EFModel.MODID, "textures/efmodel/girl.png"))
+                .modelScale(1.0F)
                 .hideElytra(true)
                 .hideArmor(true)
                 .build());

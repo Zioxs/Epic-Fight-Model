@@ -13,6 +13,7 @@ plugins {
     id 'eclipse'
     id 'idea'
     id 'net.minecraftforge.gradle' version '[6.0.16,6.2)'
+    id 'org.parchmentmc.librarian.forgegradle' version '1.+'
 }
 
 apply plugin: 'org.spongepowered.mixin'
@@ -139,12 +140,32 @@ repositories {
     flatDir {
          dir 'libs'
      }
+
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = "Modrinth"
+                url = "https://api.modrinth.com/maven"
+            }
+        }
+        forRepositories(fg.repository)
+        filter {
+            includeGroup "maven.modrinth"
+        }
+    }
 }
 
 dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
     implementation fg.deobf("curse.maven:epic-fight-mod-405076:8049910")
     compileOnly fg.deobf("curse.maven:reforgedplay-mod-1018692:5637596")
+
+//    implementation fg.deobf("curse.maven:epic-fight-avalon-1268823:7619938")
+//    implementation fg.deobf("maven.modrinth:cdaWrTra:dDWp05UU")
+//    implementation fg.deobf("maven.modrinth:epicfight-extra:1.1.4-mc1.20.1-forge")
+//    implementation fg.deobf("blank:petarung-1.0.0-1.20.1:1.0.0")
+
+    implementation fg.deobf("maven.modrinth:easy-npc-core:RRFpiIqD")
 
     annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
 
